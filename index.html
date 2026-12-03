@@ -12,9 +12,7 @@
       --accent2: #ff6b00;
       --dark: #05080f;
     }
-
     * { margin: 0; padding: 0; box-sizing: border-box; }
-
     html, body {
       height: 100%;
       overflow: hidden;
@@ -23,7 +21,6 @@
       color: #fff;
       -webkit-font-smoothing: antialiased;
     }
-
     .stage {
       position: fixed;
       inset: 0;
@@ -31,13 +28,11 @@
       grid-template-columns: 1fr 1fr;
       z-index: 1;
     }
-
     .panel {
       position: relative;
       overflow: hidden;
       background: #000;
     }
-
     .panel video {
       position: absolute;
       inset: 0;
@@ -46,22 +41,14 @@
       object-fit: cover;
       filter: brightness(0.88) contrast(1.08) saturate(1.1);
     }
-
     .panel::after {
       content: "";
       position: absolute;
       inset: 0;
-      background: linear-gradient(
-        to bottom,
-        rgba(0,0,0,0.25) 0%,
-        transparent 35%,
-        transparent 65%,
-        rgba(0,0,0,0.55) 100%
-      );
+      background: linear-gradient(to bottom, rgba(0,0,0,0.25) 0%, transparent 35%, transparent 65%, rgba(0,0,0,0.55) 100%);
       pointer-events: none;
       z-index: 2;
     }
-
     .skate::before {
       content: "";
       position: absolute;
@@ -70,7 +57,6 @@
       z-index: 3;
       pointer-events: none;
     }
-
     .rocket::before {
       content: "";
       position: absolute;
@@ -79,7 +65,6 @@
       z-index: 3;
       pointer-events: none;
     }
-
     .overlay {
       position: fixed;
       inset: 0;
@@ -92,7 +77,6 @@
       text-align: center;
       padding: 1.5rem;
     }
-
     .logo {
       font-size: clamp(2.6rem, 9vw, 5.8rem);
       font-weight: 800;
@@ -106,12 +90,10 @@
       margin-bottom: 0.35rem;
       animation: glow 5s ease-in-out infinite;
     }
-
     @keyframes glow {
       0%, 100% { filter: brightness(1) drop-shadow(0 0 8px rgba(0,212,255,0.2)); }
       50% { filter: brightness(1.12) drop-shadow(0 0 18px rgba(0,212,255,0.35)); }
     }
-
     .tagline {
       font-size: clamp(0.95rem, 2.4vw, 1.25rem);
       font-weight: 500;
@@ -121,7 +103,6 @@
       margin-bottom: 1.6rem;
       text-shadow: 0 2px 16px rgba(0,0,0,0.9);
     }
-
     .badges {
       display: flex;
       gap: 0.85rem;
@@ -129,7 +110,6 @@
       justify-content: center;
       pointer-events: auto;
     }
-
     .badge {
       background: rgba(8, 12, 22, 0.78);
       backdrop-filter: blur(14px);
@@ -146,18 +126,15 @@
       transition: all 0.22s ease;
       cursor: default;
     }
-
     .badge:hover {
       background: rgba(0, 212, 255, 0.16);
       border-color: var(--accent);
       transform: translateY(-2px);
     }
-
     .rocket-badge:hover {
       background: rgba(255, 107, 0, 0.18);
       border-color: var(--accent2);
     }
-
     .bottom-bar {
       position: fixed;
       bottom: 0;
@@ -173,15 +150,12 @@
       opacity: 0.9;
       gap: 1rem;
     }
-
     .bottom-bar a {
       color: var(--accent);
       text-decoration: none;
       font-weight: 600;
     }
-
     .bottom-bar a:hover { text-decoration: underline; }
-
     .grain {
       position: fixed;
       inset: 0;
@@ -190,7 +164,6 @@
       opacity: 0.035;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
     }
-
     .fallback-msg {
       position: absolute;
       inset: 0;
@@ -202,7 +175,6 @@
       z-index: 1;
       background: #0a0e17;
     }
-
     @media (max-width: 720px) {
       .stage {
         grid-template-columns: 1fr;
@@ -216,7 +188,6 @@
         padding-bottom: 1.4rem;
       }
     }
-
     ::-webkit-scrollbar { display: none; }
   </style>
 </head>
@@ -229,7 +200,6 @@
         <source src="https://cdn.pixabay.com/video/2023/04/04/157396-814718291_large.mp4" type="video/mp4" />
       </video>
     </div>
-
     <div class="panel rocket">
       <div class="fallback-msg">Loading rocket loop…</div>
       <video id="rocketVideo" autoplay muted loop playsinline preload="auto" crossorigin="anonymous">
@@ -238,9 +208,7 @@
       </video>
     </div>
   </div>
-
   <div class="grain"></div>
-
   <div class="overlay">
     <div class="logo">KEVPILOT</div>
     <div class="tagline">Skate • Launch • Forever</div>
@@ -249,7 +217,6 @@
       <div class="badge rocket-badge">🚀 Rocket launches on continuous loop</div>
     </div>
   </div>
-
   <div class="bottom-bar">
     <div>Live homescreen loop for <strong>kevpilot.com</strong></div>
     <div>
@@ -257,50 +224,31 @@
       <a href="https://kevpilot.com" target="_blank" rel="noopener">kevpilot.com</a>
     </div>
   </div>
-
   <script>
     function setupVideo(video) {
       if (!video) return;
-
       video.muted = true;
       video.loop = true;
       video.playsInline = true;
       video.setAttribute('playsinline', '');
       video.setAttribute('webkit-playsinline', '');
-
       const tryPlay = () => {
         const p = video.play();
-        if (p !== undefined) {
-          p.catch(() => {});
-        }
+        if (p !== undefined) p.catch(() => {});
       };
-
       video.addEventListener('loadeddata', tryPlay);
       video.addEventListener('canplay', tryPlay);
-      video.addEventListener('ended', () => {
-        video.currentTime = 0;
-        tryPlay();
-      });
-
-      video.addEventListener('pause', () => {
-        if (!video.ended) setTimeout(tryPlay, 300);
-      });
-
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) tryPlay();
-      });
-
+      video.addEventListener('ended', () => { video.currentTime = 0; tryPlay(); });
+      video.addEventListener('pause', () => { if (!video.ended) setTimeout(tryPlay, 300); });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) tryPlay(); });
       tryPlay();
-
       video.addEventListener('playing', () => {
         const fallback = video.parentElement.querySelector('.fallback-msg');
         if (fallback) fallback.style.display = 'none';
       });
     }
-
     setupVideo(document.getElementById('skateVideo'));
     setupVideo(document.getElementById('rocketVideo'));
-
     setInterval(() => {
       ['skateVideo', 'rocketVideo'].forEach(id => {
         const v = document.getElementById(id);
