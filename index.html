@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KevPilot — Skate & Rocket Loop</title>
+  <meta name="description" content="KevPilot homescreen: continuous skateboarding + rocket launch loops. Watch forever." />
+  <meta name="theme-color" content="#0a0e17" />
+  <style>
+    :root {
+      --accent: #00d4ff;
+      --accent2: #ff6b00;
+      --dark: #05080f;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: var(--dark);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: #fff;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      z-index: 1;
+    }
+
+    .panel {
+      position: relative;
+      overflow: hidden;
+      background: #000;
+    }
+
+    .panel video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.88) contrast(1.08) saturate(1.1);
+    }
+
+    .panel::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to bottom,
+        rgba(0,0,0,0.25) 0%,
+        transparent 35%,
+        transparent 65%,
+        rgba(0,0,0,0.55) 100%
+      );
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .skate::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 25% 75%, rgba(0, 212, 255, 0.15), transparent 55%);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .rocket::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 75% 35%, rgba(255, 107, 0, 0.18), transparent 50%);
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    .logo {
+      font-size: clamp(2.6rem, 9vw, 5.8rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      background: linear-gradient(125deg, #ffffff 10%, var(--accent) 45%, var(--accent2) 85%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 0 60px rgba(0, 212, 255, 0.25);
+      margin-bottom: 0.35rem;
+      animation: glow 5s ease-in-out infinite;
+    }
+
+    @keyframes glow {
+      0%, 100% { filter: brightness(1) drop-shadow(0 0 8px rgba(0,212,255,0.2)); }
+      50% { filter: brightness(1.12) drop-shadow(0 0 18px rgba(0,212,255,0.35)); }
+    }
+
+    .tagline {
+      font-size: clamp(0.95rem, 2.4vw, 1.25rem);
+      font-weight: 500;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0.92;
+      margin-bottom: 1.6rem;
+      text-shadow: 0 2px 16px rgba(0,0,0,0.9);
+    }
+
+    .badges {
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      pointer-events: auto;
+    }
+
+    .badge {
+      background: rgba(8, 12, 22, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255,255,255,0.14);
+      padding: 0.5rem 1.1rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: all 0.22s ease;
+      cursor: default;
+    }
+
+    .badge:hover {
+      background: rgba(0, 212, 255, 0.16);
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .rocket-badge:hover {
+      background: rgba(255, 107, 0, 0.18);
+      border-color: var(--accent2);
+    }
+
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      padding: 1rem 1.5rem;
+      background: linear-gradient(to top, rgba(0,0,0,0.82) 0%, transparent 100%);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      opacity: 0.9;
+      gap: 1rem;
+    }
+
+    .bottom-bar a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .bottom-bar a:hover { text-decoration: underline; }
+
+    .grain {
+      position: fixed;
+      inset: 0;
+      z-index: 15;
+      pointer-events: none;
+      opacity: 0.035;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    }
+
+    .fallback-msg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.45);
+      z-index: 1;
+      background: #0a0e17;
+    }
+
+    @media (max-width: 720px) {
+      .stage {
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr 1fr;
+      }
+      .logo { font-size: 2.5rem; }
+      .bottom-bar {
+        flex-direction: column;
+        gap: 0.35rem;
+        text-align: center;
+        padding-bottom: 1.4rem;
+      }
+    }
+
+    ::-webkit-scrollbar { display: none; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="panel skate">
+      <div class="fallback-msg">Loading skate loop…</div>
+      <video id="skateVideo" autoplay muted loop playsinline preload="auto" crossorigin="anonymous">
+        <source src="https://videos.pexels.com/video-files/16464384/16464384-hd_1920_1080_30fps.mp4" type="video/mp4" />
+        <source src="https://cdn.pixabay.com/video/2023/04/04/157396-814718291_large.mp4" type="video/mp4" />
+      </video>
+    </div>
+
+    <div class="panel rocket">
+      <div class="fallback-msg">Loading rocket loop…</div>
+      <video id="rocketVideo" autoplay muted loop playsinline preload="auto" crossorigin="anonymous">
+        <source src="https://videos.pexels.com/video-files/854276/854276-hd_1280_720_25fps.mp4" type="video/mp4" />
+        <source src="https://cdn.pixabay.com/video/2023/04/04/157396-814718291_large.mp4" type="video/mp4" />
+      </video>
+    </div>
+  </div>
+
+  <div class="grain"></div>
+
+  <div class="overlay">
+    <div class="logo">KEVPILOT</div>
+    <div class="tagline">Skate • Launch • Forever</div>
+    <div class="badges">
+      <div class="badge">🛹 Skateboarding on continuous loop</div>
+      <div class="badge rocket-badge">🚀 Rocket launches on continuous loop</div>
+    </div>
+  </div>
+
+  <div class="bottom-bar">
+    <div>Live homescreen loop for <strong>kevpilot.com</strong></div>
+    <div>
+      Press <strong>F11</strong> for fullscreen · 
+      <a href="https://kevpilot.com" target="_blank" rel="noopener">kevpilot.com</a>
+    </div>
+  </div>
+
+  <script>
+    function setupVideo(video) {
+      if (!video) return;
+
+      video.muted = true;
+      video.loop = true;
+      video.playsInline = true;
+      video.setAttribute('playsinline', '');
+      video.setAttribute('webkit-playsinline', '');
+
+      const tryPlay = () => {
+        const p = video.play();
+        if (p !== undefined) {
+          p.catch(() => {});
+        }
+      };
+
+      video.addEventListener('loadeddata', tryPlay);
+      video.addEventListener('canplay', tryPlay);
+      video.addEventListener('ended', () => {
+        video.currentTime = 0;
+        tryPlay();
+      });
+
+      video.addEventListener('pause', () => {
+        if (!video.ended) setTimeout(tryPlay, 300);
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) tryPlay();
+      });
+
+      tryPlay();
+
+      video.addEventListener('playing', () => {
+        const fallback = video.parentElement.querySelector('.fallback-msg');
+        if (fallback) fallback.style.display = 'none';
+      });
+    }
+
+    setupVideo(document.getElementById('skateVideo'));
+    setupVideo(document.getElementById('rocketVideo'));
+
+    setInterval(() => {
+      ['skateVideo', 'rocketVideo'].forEach(id => {
+        const v = document.getElementById(id);
+        if (v && v.paused && !v.ended) v.play().catch(() => {});
+      });
+    }, 4000);
+  </script>
+</body>
+</html>
